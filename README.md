@@ -42,3 +42,6 @@ npm run lint
 ## О проекте
 
 Учебный проект Хекслета: https://ru.hexlet.io/programs/frontend
+## Демо
+
+Приложение доступно по ссылке: https://rss-aggregator-dyjp0sxju-ott-ivan.vercel.app
