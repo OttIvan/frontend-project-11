@@ -1,4 +1,7 @@
 import './style.css'
+import createUrlSchema from './validation.js'
+import state from './state.js'
+import './view.js'
 
 const app = document.querySelector('#app')
 
@@ -20,17 +23,23 @@ app.innerHTML = `
         </h2>
 
         <form id="rss-form" class="flex flex-col gap-4 sm:flex-row">
-          <input
-            id="rss-url"
-            type="url"
-            placeholder="https://example.com/rss.xml"
-            required
-            class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 text-gray-900 focus:border-blue-500 focus:outline-none"
-          />
+          <div class="flex-1">
+            <label for="rss-url" class="mb-2 block font-medium text-gray-700">
+              Ссылка RSS
+            </label>
+            <input
+              id="rss-url"
+              name="url"
+              type="text"
+              placeholder="https://example.com/rss.xml"
+              aria-describedby="feedback"
+              class="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-gray-900 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
 
           <button
             type="submit"
-            class="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+            class="self-end rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
           >
             Добавить
           </button>
@@ -44,11 +53,20 @@ app.innerHTML = `
 
 const form = document.querySelector('#rss-form')
 const input = document.querySelector('#rss-url')
-const feedback = document.querySelector('#feedback')
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
 
-  feedback.textContent = `Ссылка ${input.value} готова к обработке.`
-  input.value = ''
+  const schema = createUrlSchema(state.feeds)
+
+  schema.validate(input.value)
+    .then((url) => {
+      state.form.error = null
+      state.feeds.push({ url })
+      input.value = ''
+      input.focus()
+    })
+    .catch((error) => {
+      state.form.error = error.message
+    })
 })
