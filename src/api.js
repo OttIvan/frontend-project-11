@@ -7,16 +7,25 @@ const fetchRss = (url) => {
   return fetch(allOriginsUrl)
     .then((response) => {
       if (!response.ok) {
-        throw new Error('Network error')
+        throw new Error(`HTTP error: ${response.status}`)
       }
 
       return response.json()
     })
-    .then((data) => data.contents)
+    .then((data) => {
+      if (typeof data.contents !== 'string') {
+        throw new Error('Response does not contain RSS contents')
+      }
+
+      return data.contents
+    })
     .catch((error) => {
-      console.error('Настоящая ошибка загрузки RSS:', error)
+      console.error('RSS loading failed:', error)
+
       const networkError = new Error('Network error')
       networkError.code = 'networkError'
+      networkError.cause = error
+
       throw networkError
     })
 }

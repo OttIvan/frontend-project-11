@@ -57,6 +57,7 @@ app.innerHTML = `
 
 const form = document.querySelector('#rss-form')
 const input = document.querySelector('#rss-url')
+const feedback = document.querySelector('#feedback')
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
@@ -65,6 +66,7 @@ form.addEventListener('submit', (event) => {
 
   state.form.error = null
   state.form.success = null
+  feedback.removeAttribute('data-debug-error')
 
   schema.validate(input.value)
     .then((url) => {
@@ -101,6 +103,12 @@ form.addEventListener('submit', (event) => {
         })
     })
     .catch((error) => {
+      console.error('RSS form submission failed:', error)
+
+      feedback.dataset.debugError = error.cause?.message
+        ?? error.message
+        ?? 'Unknown error'
+
       const errorCodes = {
         required: 'required',
         url: 'invalidUrl',
@@ -110,7 +118,7 @@ form.addEventListener('submit', (event) => {
       }
 
       state.form.processState = 'filling'
-      state.form.error = errorCodes[error.code] 
+      state.form.error = errorCodes[error.code]
         ?? errorCodes[error.type]
         ?? 'networkError'
     })
