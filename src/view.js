@@ -26,7 +26,7 @@ const render = () => {
         <h2 class="mb-4 text-xl font-semibold text-gray-900">
           ${i18next.t('ui.posts')}
         </h2>
-        <div id="posts" class="space-y-3"></div>
+        <ul id="posts" class="space-y-3 list-none p-0"></ul>
       </section>
     `
 
@@ -132,7 +132,7 @@ const render = () => {
   postsContainer.innerHTML = ''
 
   state.posts.forEach((post) => {
-    const postElement = document.createElement('article')
+    const postElement = document.createElement('li')
     postElement.className = 'flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3 last:border-0'
     postElement.dataset.seen = String(post.seen)
 
