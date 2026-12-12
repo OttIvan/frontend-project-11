@@ -13,7 +13,8 @@ const fetchRss = (url) => {
       return response.json()
     })
     .then((data) => data.contents)
-    .catch(() => {
+    .catch((error) => {
+      console.error('Настоящая ошибка загрузки RSS:', error)
       const networkError = new Error('Network error')
       networkError.code = 'networkError'
       throw networkError
