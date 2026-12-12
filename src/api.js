@@ -1,23 +1,18 @@
-import axios from 'axios'
-
 const fetchRss = (url) => {
-  const allOriginsUrl = 'https://allorigins.hexlet.app/get'
+  const allOriginsUrl = new URL('https://allorigins.hexlet.app/get')
 
-  return axios.get(allOriginsUrl, {
-    responseType: 'text',
-    transformResponse: [(data) => data],
-    params: {
-      url,
-      disableCache: true,
-    },
-  })
+  allOriginsUrl.searchParams.set('url', url)
+  allOriginsUrl.searchParams.set('disableCache', 'true')
+
+  return fetch(allOriginsUrl)
     .then((response) => {
-      const data = typeof response.data === 'string'
-        ? JSON.parse(response.data)
-        : response.data
+      if (!response.ok) {
+        throw new Error('Network error')
+      }
 
-      return data.contents
+      return response.json()
     })
+    .then((data) => data.contents)
     .catch(() => {
       const networkError = new Error('Network error')
       networkError.code = 'networkError'
