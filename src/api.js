@@ -4,6 +4,8 @@ const fetchRss = (url) => {
   const allOriginsUrl = 'https://allorigins.hexlet.app/get'
 
   return axios.get(allOriginsUrl, {
+    responseType: 'text',
+    transformResponse: [(data) => data],
     params: {
       url,
       disableCache: true,
