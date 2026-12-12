@@ -3,19 +3,22 @@ const parseRss = (data) => {
   const document = parser.parseFromString(data, 'application/xml')
 
   const parserError = document.querySelector('parsererror')
-
-  if (parserError) {
-    throw new Error('RSS parsing error')
-  }
-
   const channel = document.querySelector('channel')
 
-  if (!channel) {
-    throw new Error('RSS channel not found')
+  if (parserError || !channel) {
+    const invalidRssError = new Error('Invalid RSS')
+    invalidRssError.code = 'invalidRss'
+    throw invalidRssError
   }
 
   const title = channel.querySelector('title')?.textContent
   const description = channel.querySelector('description')?.textContent
+
+  if (!title || !description) {
+    const invalidRssError = new Error('Invalid RSS')
+    invalidRssError.code = 'invalidRss'
+    throw invalidRssError
+  }
 
   const posts = [...channel.querySelectorAll('item')].map((item) => ({
     title: item.querySelector('title')?.textContent,

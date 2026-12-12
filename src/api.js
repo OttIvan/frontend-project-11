@@ -10,6 +10,11 @@ const fetchRss = (url) => {
     },
   })
     .then((response) => response.data.contents)
+    .catch(() => {
+      const networkError = new Error('Network error')
+      networkError.code = 'networkError'
+      throw networkError
+    })
 }
 
 export default fetchRss

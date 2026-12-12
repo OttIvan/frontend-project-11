@@ -63,9 +63,11 @@ form.addEventListener('submit', (event) => {
 
   const schema = createUrlSchema(state.feeds)
 
+  state.form.error = null
+  state.form.success = null
+
   schema.validate(input.value)
     .then((url) => {
-      state.form.error = null
       state.form.processState = 'loading'
 
       return fetchRss(url)
@@ -92,6 +94,8 @@ form.addEventListener('submit', (event) => {
           state.posts.push(...posts)
 
           state.form.processState = 'filling'
+          state.form.success = 'rssLoaded'
+
           input.value = ''
           input.focus()
         })
@@ -101,10 +105,14 @@ form.addEventListener('submit', (event) => {
         required: 'required',
         url: 'invalidUrl',
         notOneOf: 'duplicate',
+        networkError: 'networkError',
+        invalidRss: 'invalidRss',
       }
 
       state.form.processState = 'filling'
-      state.form.error = errorCodes[error.type] ?? 'loadingError'
+      state.form.error = errorCodes[error.code] 
+        ?? errorCodes[error.type]
+        ?? 'networkError'
     })
 })
 

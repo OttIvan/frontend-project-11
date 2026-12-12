@@ -6,6 +6,7 @@ const state = proxy({
   form: {
     processState: 'filling',
     error: null,
+    success: null,
     valid: true,
   },
 })

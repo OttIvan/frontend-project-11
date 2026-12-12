@@ -16,12 +16,16 @@ const render = () => {
 
     sections.innerHTML = `
       <section class="rounded-xl bg-white p-6 shadow-md">
-        <h2 class="mb-4 text-xl font-semibold text-gray-900">Фиды</h2>
+        <h2 class="mb-4 text-xl font-semibold text-gray-900">
+          ${i18next.t('ui.feeds')}
+        </h2>
         <div id="feeds" class="space-y-4"></div>
       </section>
 
       <section class="rounded-xl bg-white p-6 shadow-md">
-        <h2 class="mb-4 text-xl font-semibold text-gray-900">Посты</h2>
+        <h2 class="mb-4 text-xl font-semibold text-gray-900">
+          ${i18next.t('ui.posts')}
+        </h2>
         <div id="posts" class="space-y-3"></div>
       </section>
     `
@@ -51,7 +55,7 @@ const render = () => {
           type="button"
           class="rounded-lg bg-gray-200 px-5 py-2 font-semibold text-gray-800 hover:bg-gray-300"
         >
-          Закрыть
+          ${i18next.t('ui.close')}
         </button>
 
         <a
@@ -61,7 +65,7 @@ const render = () => {
           rel="noopener noreferrer"
           class="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700"
         >
-          Читать полностью
+          ${i18next.t('ui.readFull')}
         </a>
       </div>
     `
@@ -74,9 +78,10 @@ const render = () => {
   }
 
   if (state.form.processState === 'loading') {
-    feedback.textContent = 'Загружаем RSS...'
-    feedback.classList.remove('text-red-600')
+    feedback.textContent = i18next.t('ui.loading')
+    feedback.classList.remove('text-red-600', 'text-green-600')
     feedback.classList.add('text-blue-600')
+
     input.disabled = true
     form.querySelector('button').disabled = true
   } else {
@@ -87,17 +92,22 @@ const render = () => {
       input.classList.add('border-red-500')
       input.classList.remove('border-gray-300')
 
-      feedback.textContent = state.form.error === 'loadingError'
-        ? 'Не удалось загрузить или разобрать RSS. Проверьте ссылку.'
-        : i18next.t(`errors.${state.form.error}`)
-
+      feedback.textContent = i18next.t(`errors.${state.form.error}`)
       feedback.classList.add('text-red-600')
-      feedback.classList.remove('text-blue-600')
+      feedback.classList.remove('text-blue-600', 'text-green-600')
+    } else if (state.form.success) {
+      input.classList.remove('border-red-500')
+      input.classList.add('border-gray-300')
+
+      feedback.textContent = i18next.t(`success.${state.form.success}`)
+      feedback.classList.add('text-green-600')
+      feedback.classList.remove('text-red-600', 'text-blue-600')
     } else {
       input.classList.remove('border-red-500')
       input.classList.add('border-gray-300')
+
       feedback.textContent = ''
-      feedback.classList.remove('text-red-600', 'text-blue-600')
+      feedback.classList.remove('text-red-600', 'text-blue-600', 'text-green-600')
     }
   }
 
@@ -139,7 +149,7 @@ const render = () => {
     const previewButton = document.createElement('button')
     previewButton.type = 'button'
     previewButton.className = 'rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300'
-    previewButton.textContent = 'Просмотр'
+    previewButton.textContent = i18next.t('ui.preview')
 
     previewButton.addEventListener('click', () => {
       const currentPost = state.posts.find((item) => item.id === post.id)
