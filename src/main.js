@@ -7,6 +7,14 @@ import fetchRss from './api.js'
 import parseRss from './parser.js'
 import updateFeeds from './updater.js'
 
+const generateId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
 const app = document.querySelector('#app')
 
 app.innerHTML = `
@@ -75,7 +83,7 @@ form.addEventListener('submit', (event) => {
       return fetchRss(url)
         .then(parseRss)
         .then((data) => {
-          const feedId = crypto.randomUUID()
+          const feedId = generateId()
 
           state.feeds.push({
             id: feedId,
@@ -85,7 +93,7 @@ form.addEventListener('submit', (event) => {
           })
 
           const posts = data.posts.map((post) => ({
-            id: crypto.randomUUID(),
+            id: generateId(),
             feedId,
             title: post.title,
             link: post.link,
