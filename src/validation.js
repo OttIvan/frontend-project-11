@@ -1,11 +1,21 @@
 import * as yup from 'yup'
+import i18next from './i18n.js'
+
+yup.setLocale({
+  mixed: {
+    required: () => i18next.t('errors.required'),
+    notOneOf: () => i18next.t('errors.duplicate'),
+  },
+  string: {
+    url: () => i18next.t('errors.invalidUrl'),
+  },
+})
 
 const createUrlSchema = (feeds) => yup.string()
-  .required('Не должно быть пустым')
-  .url('Ссылка должна быть валидным URL')
+  .required()
+  .url()
   .notOneOf(
     feeds.map((feed) => feed.url),
-    'RSS уже существует',
   )
 
 export default createUrlSchema

@@ -1,6 +1,7 @@
 import './style.css'
 import createUrlSchema from './validation.js'
 import state from './state.js'
+import i18next from './i18n.js'
 import './view.js'
 
 const app = document.querySelector('#app')
@@ -10,28 +11,28 @@ app.innerHTML = `
     <div class="mx-auto max-w-3xl">
       <header class="mb-10 text-center">
         <h1 class="mb-3 text-4xl font-bold text-gray-900">
-          RSS Агрегатор
+          ${i18next.t('ui.title')}
         </h1>
         <p class="text-lg text-gray-600">
-          Читайте новости из любимых источников в одном месте
+          ${i18next.t('ui.description')}
         </p>
       </header>
 
       <section class="rounded-xl bg-white p-6 shadow-md">
         <h2 class="mb-4 text-xl font-semibold text-gray-900">
-          Добавить RSS-источник
+          ${i18next.t('ui.addFeed')}
         </h2>
 
         <form id="rss-form" class="flex flex-col gap-4 sm:flex-row">
           <div class="flex-1">
             <label for="rss-url" class="mb-2 block font-medium text-gray-700">
-              Ссылка RSS
+              ${i18next.t('ui.rssLink')}
             </label>
             <input
               id="rss-url"
               name="url"
               type="text"
-              placeholder="https://example.com/rss.xml"
+              placeholder="${i18next.t('ui.placeholder')}"
               aria-describedby="feedback"
               class="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-gray-900 focus:border-blue-500 focus:outline-none"
             />
@@ -41,7 +42,7 @@ app.innerHTML = `
             type="submit"
             class="self-end rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
           >
-            Добавить
+            ${i18next.t('ui.addButton')}
           </button>
         </form>
 
@@ -67,6 +68,12 @@ form.addEventListener('submit', (event) => {
       input.focus()
     })
     .catch((error) => {
-      state.form.error = error.message
+      const errorCodes = {
+        required: 'required',
+        url: 'invalidUrl',
+        notOneOf: 'duplicate',
+      }
+
+      state.form.error = errorCodes[error.type] ?? null
     })
 })
