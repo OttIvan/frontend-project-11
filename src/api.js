@@ -9,7 +9,13 @@ const fetchRss = (url) => {
       disableCache: true,
     },
   })
-    .then((response) => response.data.contents)
+    .then((response) => {
+      const data = typeof response.data === 'string'
+        ? JSON.parse(response.data)
+        : response.data
+
+      return data.contents
+    })
     .catch(() => {
       const networkError = new Error('Network error')
       networkError.code = 'networkError'

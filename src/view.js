@@ -144,6 +144,7 @@ const render = () => {
     link.href = post.link
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
+    link.dataset.seen = String(post.seen)
     link.textContent = post.title
 
     const previewButton = document.createElement('button')
