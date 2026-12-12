@@ -3,6 +3,8 @@ import createUrlSchema from './validation.js'
 import state from './state.js'
 import i18next from './i18n.js'
 import './view.js'
+import fetchRss from './api.js'
+import parseRss from './parser.js'
 
 const app = document.querySelector('#app')
 
@@ -63,9 +65,33 @@ form.addEventListener('submit', (event) => {
   schema.validate(input.value)
     .then((url) => {
       state.form.error = null
-      state.feeds.push({ url })
-      input.value = ''
-      input.focus()
+      state.form.processState = 'loading'
+
+      return fetchRss(url)
+        .then(parseRss)
+        .then((data) => {
+          const feedId = crypto.randomUUID()
+
+          state.feeds.push({
+            id: feedId,
+            title: data.title,
+            description: data.description,
+            url,
+          })
+
+          const posts = data.posts.map((post) => ({
+            id: crypto.randomUUID(),
+            feedId,
+            title: post.title,
+            link: post.link,
+          }))
+
+          state.posts.push(...posts)
+
+          state.form.processState = 'filling'
+          input.value = ''
+          input.focus()
+        })
     })
     .catch((error) => {
       const errorCodes = {
@@ -74,6 +100,7 @@ form.addEventListener('submit', (event) => {
         notOneOf: 'duplicate',
       }
 
-      state.form.error = errorCodes[error.type] ?? null
+      state.form.processState = 'filling'
+      state.form.error = errorCodes[error.type] ?? 'loadingError'
     })
 })
