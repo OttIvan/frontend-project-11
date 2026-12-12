@@ -5,6 +5,7 @@ import i18next from './i18n.js'
 import './view.js'
 import fetchRss from './api.js'
 import parseRss from './parser.js'
+import updateFeeds from './updater.js'
 
 const app = document.querySelector('#app')
 
@@ -104,3 +105,5 @@ form.addEventListener('submit', (event) => {
       state.form.error = errorCodes[error.type] ?? 'loadingError'
     })
 })
+
+updateFeeds()
