@@ -85,6 +85,8 @@ form.addEventListener('submit', (event) => {
             feedId,
             title: post.title,
             link: post.link,
+            description: post.description,
+            seen: false,
           }))
 
           state.posts.push(...posts)

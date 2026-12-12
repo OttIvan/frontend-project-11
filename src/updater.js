@@ -19,6 +19,8 @@ const updateFeeds = () => {
             feedId: feed.id,
             title: post.title,
             link: post.link,
+            description: post.description,
+            seen: false,
           }))
 
         state.posts.push(...newPosts)

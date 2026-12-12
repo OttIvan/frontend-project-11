@@ -32,6 +32,47 @@ const render = () => {
     postsContainer = document.querySelector('#posts')
   }
 
+  let modal = document.querySelector('#post-modal')
+
+  if (!modal) {
+    modal = document.createElement('dialog')
+    modal.id = 'post-modal'
+    modal.className = 'w-full max-w-lg rounded-xl p-6 shadow-xl backdrop:bg-black/50'
+
+    modal.innerHTML = `
+      <div data-test="modal-body" class="mb-6">
+        <h2 id="modal-title" class="mb-3 text-xl font-bold text-gray-900"></h2>
+        <p id="modal-description" class="text-gray-700"></p>
+      </div>
+
+      <div class="flex justify-between gap-4">
+        <button
+          id="modal-close"
+          type="button"
+          class="rounded-lg bg-gray-200 px-5 py-2 font-semibold text-gray-800 hover:bg-gray-300"
+        >
+          Закрыть
+        </button>
+
+        <a
+          id="modal-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700"
+        >
+          Читать полностью
+        </a>
+      </div>
+    `
+
+    document.body.append(modal)
+
+    modal.querySelector('#modal-close').addEventListener('click', () => {
+      modal.close()
+    })
+  }
+
   if (state.form.processState === 'loading') {
     feedback.textContent = 'Загружаем RSS...'
     feedback.classList.remove('text-red-600')
@@ -82,16 +123,37 @@ const render = () => {
 
   state.posts.forEach((post) => {
     const postElement = document.createElement('article')
-    postElement.className = 'border-b border-gray-200 pb-3 last:border-0'
+    postElement.className = 'flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3 last:border-0'
+    postElement.dataset.seen = String(post.seen)
 
     const link = document.createElement('a')
-    link.className = 'text-blue-600 hover:text-blue-800 hover:underline'
+    link.className = post.seen
+      ? 'text-blue-600 hover:text-blue-800 hover:underline'
+      : 'font-bold text-blue-600 hover:text-blue-800 hover:underline'
+
     link.href = post.link
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
     link.textContent = post.title
 
-    postElement.append(link)
+    const previewButton = document.createElement('button')
+    previewButton.type = 'button'
+    previewButton.className = 'rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300'
+    previewButton.textContent = 'Просмотр'
+
+    previewButton.addEventListener('click', () => {
+      const currentPost = state.posts.find((item) => item.id === post.id)
+
+      currentPost.seen = true
+
+      modal.querySelector('#modal-title').textContent = currentPost.title
+      modal.querySelector('#modal-description').textContent = currentPost.description ?? ''
+      modal.querySelector('#modal-link').href = currentPost.link
+
+      modal.showModal()
+    })
+
+    postElement.append(link, previewButton)
     postsContainer.append(postElement)
   })
 }
